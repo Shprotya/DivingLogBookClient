@@ -10,21 +10,32 @@ export function friendlyMessage(status: number): string {
             return 'Some of the data was not valid.';
         case 404:
             return 'The item you asked for could not be found.';
+        case 409:
+            return 'This change conflicts with data that already exists.';
         default:
             return 'Something went wrong on the server. Please try again later.';
     }
 }
 
-// Turns the API's error response into an ApiError.
-// Validation errors come back as { errors: [{ path: ['maxDepth'], message: '...' }] },
-// so each one is filed under its field name for the form to show.
+// The server's path starts with the part of the request: 'body', 'params' or 'query'.
+// The form field is the item after that, e.g. ['body', 'maxDepth'] -> 'maxDepth'.
+function fieldName(path: unknown): string | undefined {
+    if (!Array.isArray(path)) return undefined;
+    const field = ['body', 'params', 'query'].includes(path[0]) ? path[1] : path[0];
+    return typeof field === 'string' ? field : undefined;
+}
+
+// Turns the API's error response into an ApiError. The API sends two shapes:
+//   validation (400): { success: false, message, errors: [{ path: ['body', 'maxDepth'], message }] }
+//   other errors:     { error: 'NotFoundError', message: 'Dive not found' }
+// Each validation issue is filed under its form field name for the form to show.
 function toApiError(error: HttpErrorResponse): ApiError {
     const body = error.error;
     const fieldErrors: Record<string, string> = {};
 
     if (Array.isArray(body?.errors)) {
         for (const issue of body.errors) {
-            const field = issue.path?.[0];
+            const field = fieldName(issue.path);
             if (typeof field === 'string' && !fieldErrors[field]) {
                 fieldErrors[field] = issue.message;
             }
