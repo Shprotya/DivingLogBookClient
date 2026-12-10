@@ -1,0 +1,49 @@
+<a matButton routerLink="/sites">← All sites</a>
+
+@let s = state();
+@if (s.status === 'loading') {
+    <mat-progress-bar mode="indeterminate" aria-label="Loading site" />
+} @else if (s.status === 'error') {
+    <p role="alert">{{ s.message }}</p>
+} @else {
+    @let site = s.data.site;
+
+    <h1>{{ site.name }}</h1>
+    <p class="subtitle">{{ site.country }}</p>
+
+    <dl class="facts">
+        <div class="fact"><dt>Type</dt><dd>{{ site.siteType | titlecase }}</dd></div>
+        <div class="fact"><dt>Difficulty</dt><dd>{{ site.difficulty | titlecase }}</dd></div>
+        <div class="fact"><dt>Max depth</dt><dd>{{ site.maxDepth }} m</dd></div>
+        <div class="fact"><dt>Dives logged</dt><dd>{{ s.data.dives.length }}</dd></div>
+    </dl>
+
+    @if (deleteError(); as message) {
+        <p role="alert" class="error">{{ message }}</p>
+    }
+
+    <div class="actions">
+        <a matButton="filled" [routerLink]="['/sites', site._id, 'edit']">Edit</a>
+        <button matButton="outlined" type="button" (click)="deleteSite(site)" [disabled]="deleting()">
+            {{ deleting() ? 'Deleting…' : 'Delete' }}
+        </button>
+    </div>
+
+    <mat-card appearance="outlined">
+        <mat-card-content>
+            <h2 class="card-heading">Dives here</h2>
+            @if (s.data.dives.length) {
+                <ul>
+                    @for (dive of s.data.dives; track dive._id) {
+                        <li>
+                            <a [routerLink]="['/dives', dive._id]">{{ dive.date | date: 'mediumDate' }}</a>
+                            · {{ dive.maxDepth }} m · {{ dive.duration }} min
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p>No dives logged here yet.</p>
+            }
+        </mat-card-content>
+    </mat-card>
+}
