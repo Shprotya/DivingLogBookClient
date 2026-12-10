@@ -1,7 +1,7 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { API_URL } from '../../../core/api.config';
+import { environment } from '../../../../environments/environment';
 import { toHttpParams } from '../../../shared/http-params';
 import { Site, SiteFilters, SiteInput } from '../models/site.model';
 import { Dive } from '../../dives/models/dive.model';
@@ -9,7 +9,7 @@ import { Dive } from '../../dives/models/dive.model';
 @Service()
 export class SiteService {
     private http = inject(HttpClient);
-    private url = `${API_URL}/sites`;
+    private url = `${environment.apiUrl}/sites`;
 
     getSites(filters: SiteFilters = {}): Observable<Site[]> {
         return this.http.get<Site[]>(this.url, { params: toHttpParams(filters) });

@@ -1,14 +1,14 @@
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { API_URL } from '../../../core/api.config';
+import { environment } from '../../../../environments/environment';
 import { toHttpParams } from '../../../shared/http-params';
 import { Dive, DiveFilters, DiveInput } from '../models/dive.model';
 
 @Service()
 export class DiveService {
     private http = inject(HttpClient);
-    private url = `${API_URL}/dives`;
+    private url = `${environment.apiUrl}/dives`;
 
     getDives(filters: DiveFilters = {}): Observable<Dive[]> {
         return this.http.get<Dive[]>(this.url, { params: toHttpParams(filters) });
