@@ -8,6 +8,10 @@ export function friendlyMessage(status: number): string {
             return 'Cannot reach the server. Check that the API is running.';
         case 400:
             return 'Some of the data was not valid.';
+        case 401:
+            return 'Please log in to do this.';
+        case 403:
+            return 'You do not have permission to do this.';
         case 404:
             return 'The item you asked for could not be found.';
         case 409:
