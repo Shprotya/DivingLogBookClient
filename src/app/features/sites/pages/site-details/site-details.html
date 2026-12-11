@@ -15,7 +15,9 @@
         <div class="fact"><dt>Type</dt><dd>{{ site.siteType | titlecase }}</dd></div>
         <div class="fact"><dt>Difficulty</dt><dd>{{ site.difficulty | titlecase }}</dd></div>
         <div class="fact"><dt>Max depth</dt><dd>{{ site.maxDepth }} m</dd></div>
-        <div class="fact"><dt>Dives logged</dt><dd>{{ s.data.dives.length }}</dd></div>
+        @if (s.data.dives) {
+            <div class="fact"><dt>Your dives here</dt><dd>{{ s.data.dives.length }}</dd></div>
+        }
     </dl>
 
     @if (deleteError(); as message) {
@@ -31,10 +33,13 @@
 
     <mat-card appearance="outlined">
         <mat-card-content>
-            <h2 class="card-heading">Dives here</h2>
-            @if (s.data.dives.length) {
+            <h2 class="card-heading">Your dives here</h2>
+            @let dives = s.data.dives;
+            @if (dives === null) {
+                <p>Log in to see your dives at this site.</p>
+            } @else if (dives.length) {
                 <ul>
-                    @for (dive of s.data.dives; track dive._id) {
+                    @for (dive of dives; track dive._id) {
                         <li>
                             <a [routerLink]="['/dives', dive._id]">{{ dive.date | date: 'mediumDate' }}</a>
                             · {{ dive.maxDepth }} m · {{ dive.duration }} min

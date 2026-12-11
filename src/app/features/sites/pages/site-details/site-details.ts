@@ -2,7 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { forkJoin, switchMap } from 'rxjs';
+import { catchError, forkJoin, of, switchMap, throwError } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -11,10 +11,12 @@ import { Site } from '../../models/site.model';
 import { Dive } from '../../../dives/models/dive.model';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
 import { MatCardModule } from '@angular/material/card';
+import { ApiError } from '../../../../core/api-error';
 
 interface SiteWithDives {
     site: Site;
-    dives: Dive[];
+    // null = not logged in, so the user's dives can't be shown
+    dives: Dive[] | null;
 }
 
 @Component({
@@ -35,14 +37,19 @@ export class SiteDetails {
     readonly deleteError = signal<string | null>(null);
 
     // Loads the site and its dives at the same time.
-    // forkJoin waits for both requests and gives back { site, dives }
+    // forkJoin fails if EITHER request fails, so a 401 on the (private) dives
+    // is turned into null: the public site still shows when logged out.
     readonly state = toSignal(
         toObservable(this.id).pipe(
             switchMap((id) =>
                 withLoadState(
                     forkJoin({
                         site: this.siteService.getSite(id),
-                        dives: this.siteService.getSiteDives(id),
+                        dives: this.siteService.getSiteDives(id).pipe(
+                            catchError((err) =>
+                                err instanceof ApiError && err.status === 401 ? of(null) : throwError(() => err),
+                            ),
+                        ),
                     }),
                 ),
             ),
