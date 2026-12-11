@@ -8,6 +8,25 @@
     font-weight: 500;
 }
 
+.account {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+}
+
+.user-name {
+    font-size: 0.9rem;
+    margin-left: 8px;
+}
+
+// On a phone, keep the toolbar to one line by hiding the name (Log out stays)
+@media (max-width: 599px) {
+    .user-name {
+        display: none;
+    }
+}
+
 .active {
     text-decoration: underline;
     text-underline-offset: 6px;
