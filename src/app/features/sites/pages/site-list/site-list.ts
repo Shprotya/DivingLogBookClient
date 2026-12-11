@@ -11,6 +11,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SiteService } from '../../services/site.service';
 import { DIFFICULTIES, SITE_TYPES, Site, SiteFilters } from '../../models/site.model';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 @Component({
   imports: [
@@ -29,6 +30,7 @@ import { LoadState, withLoadState } from '../../../../shared/load-state';
 
 export class SiteList {
     private siteService = inject(SiteService);
+    readonly isAuthenticated = inject(AuthCustomService).isAuthenticated;
 
     readonly siteTypes = SITE_TYPES;
     readonly difficulties = DIFFICULTIES;

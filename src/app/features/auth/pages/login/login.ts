@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -24,6 +24,15 @@ export class Login {
     // Filled from ?returnUrl=... in the URL (withComponentInputBinding also binds query params).
     // The guard adds it, so after logging in the user goes back to the page they wanted.
     readonly returnUrl = input<string>();
+
+    // Explains WHY they are on the login page when the guard sent them here
+    readonly reason = computed(() => {
+        const url = this.returnUrl();
+        if (!url) return null;
+        return url.startsWith('/dives')
+            ? 'Your dive log is private. Log in to see and log your dives.'
+            : 'Please log in to continue.';
+    });
 
     readonly submitting = signal(false);
     // true = dots, false = the password is shown as plain text

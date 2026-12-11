@@ -24,19 +24,21 @@
         <p role="alert" class="error">{{ message }}</p>
     }
 
-    <div class="actions">
-        <a matButton="filled" [routerLink]="['/sites', site._id, 'edit']">Edit</a>
-        <button matButton="outlined" type="button" (click)="deleteSite(site)" [disabled]="deleting()">
-            {{ deleting() ? 'Deleting…' : 'Delete' }}
-        </button>
-    </div>
+    @if (isAuthenticated()) {
+        <div class="actions">
+            <a matButton="filled" [routerLink]="['/sites', site._id, 'edit']">Edit</a>
+            <button matButton="outlined" type="button" (click)="deleteSite(site)" [disabled]="deleting()">
+                {{ deleting() ? 'Deleting…' : 'Delete' }}
+            </button>
+        </div>
+    }
 
     <mat-card appearance="outlined">
         <mat-card-content>
             <h2 class="card-heading">Your dives here</h2>
             @let dives = s.data.dives;
             @if (dives === null) {
-                <p>Log in to see your dives at this site.</p>
+                <p><a routerLink="/login" [queryParams]="{ returnUrl: '/sites/' + site._id }">Log in</a> to see your dives at this site.</p>
             } @else if (dives.length) {
                 <ul>
                     @for (dive of dives; track dive._id) {

@@ -12,6 +12,7 @@ import { Dive } from '../../../dives/models/dive.model';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
 import { MatCardModule } from '@angular/material/card';
 import { ApiError } from '../../../../core/api-error';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 interface SiteWithDives {
     site: Site;
@@ -29,6 +30,8 @@ export class SiteDetails {
     private siteService = inject(SiteService);
     private router = inject(Router);
     private snackBar = inject(MatSnackBar);
+    // read-only signal: true when logged in, used to show/hide Edit and Delete
+    readonly isAuthenticated = inject(AuthCustomService).isAuthenticated;
 
     // Filled from the :id in the URL
     readonly id = input.required<string>();

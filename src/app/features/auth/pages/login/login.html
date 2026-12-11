@@ -1,6 +1,10 @@
 <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form">
     <h1>Log in</h1>
 
+    @if (reason(); as message) {
+        <p class="reason">{{ message }}</p>
+    }
+
     @if (loginError(); as message) {
         <p role="alert" class="error">{{ message }}</p>
     }
