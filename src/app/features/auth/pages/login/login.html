@@ -1,0 +1,44 @@
+<form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="form">
+    <h1>Log in</h1>
+
+    @if (loginError(); as message) {
+        <p role="alert" class="error">{{ message }}</p>
+    }
+    @if (submitting()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Logging in" />
+    }
+
+    <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="username" />
+        @if (loginForm.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+        } @else if (loginForm.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address</mat-error>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'" autocomplete="current-password" />
+        <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hidePassword()"
+        >
+            <mat-icon fontSet="material-symbols-outlined">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        @if (loginForm.controls.password.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="loginForm.invalid || submitting()">Log in</button>
+    </div>
+
+    <p>No account yet? <a routerLink="/register">Register</a></p>
+</form>

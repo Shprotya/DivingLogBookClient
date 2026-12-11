@@ -1,0 +1,67 @@
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="form">
+    <h1>Register</h1>
+
+    @if (registerError(); as message) {
+        <p role="alert" class="error">{{ message }}</p>
+    }
+    @if (submitting()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Creating account" />
+    }
+
+    <mat-form-field>
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" autocomplete="name" />
+        @if (registerForm.controls.name.hasError('required')) {
+            <mat-error>Name is required</mat-error>
+        } @else if (registerForm.controls.name.hasError('maxlength')) {
+            <mat-error>Name must be 100 characters or fewer</mat-error>
+        } @else if (registerForm.controls.name.hasError('blank')) {
+            <mat-error>Name cannot be only spaces</mat-error>
+        } @else if (registerForm.controls.name.hasError('server')) {
+            <mat-error>{{ registerForm.controls.name.getError('server') }}</mat-error>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="email" />
+        @if (registerForm.controls.email.hasError('required')) {
+            <mat-error>Email is required</mat-error>
+        } @else if (registerForm.controls.email.hasError('email')) {
+            <mat-error>Enter a valid email address</mat-error>
+        } @else if (registerForm.controls.email.hasError('server')) {
+            <mat-error>{{ registerForm.controls.email.getError('server') }}</mat-error>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Password</mat-label>
+        <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'" autocomplete="new-password" />
+        <button
+            matIconButton
+            matSuffix
+            type="button"
+            (click)="hidePassword.set(!hidePassword())"
+            [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hidePassword()"
+        >
+            <mat-icon fontSet="material-symbols-outlined">{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+        </button>
+        <mat-hint>8 to 64 characters. A few words together is easy to remember and hard to guess.</mat-hint>
+        @if (registerForm.controls.password.hasError('required')) {
+            <mat-error>Password is required</mat-error>
+        } @else if (registerForm.controls.password.hasError('minlength')) {
+            <mat-error>Password must be at least 8 characters</mat-error>
+        } @else if (registerForm.controls.password.hasError('maxlength')) {
+            <mat-error>Password must be 64 characters or fewer</mat-error>
+        } @else if (registerForm.controls.password.hasError('server')) {
+            <mat-error>{{ registerForm.controls.password.getError('server') }}</mat-error>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button matButton="filled" type="submit" [disabled]="registerForm.invalid || submitting()">Register</button>
+    </div>
+
+    <p>Already have an account? <a routerLink="/login">Log in</a></p>
+</form>
